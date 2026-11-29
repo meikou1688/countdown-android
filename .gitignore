@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# 簽章檔絕對不要上傳
+*.jks
+*.keystore
+keystore.properties

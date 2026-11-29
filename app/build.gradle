@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+/*
+ * 正式簽章：優先讀環境變數（GitHub Actions 用），其次讀專案根目錄的 keystore.properties（本機用）。
+ * 兩者都沒有時，自動改用 debug 簽章並在建置紀錄中提示。
+ */
+def ksProps = new Properties()
+def ksPropsFile = rootProject.file('keystore.properties')
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+def ksValue = { String prop, String env -> System.getenv(env) ?: ksProps.getProperty(prop) }
+def ksPath = ksValue('storeFile', 'CD_KEYSTORE_FILE')
+def hasReleaseKey = ksPath && rootProject.file(ksPath).exists()
+
+android {
+    namespace 'com.meikou.countdown'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.meikou.countdown'
+        minSdk 24          // Android 7.0
+        targetSdk 35       // Android 15
+        versionCode 17
+        versionName '0.9.7'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(ksPath)
+                storePassword ksValue('storePassword', 'CD_KEYSTORE_PASSWORD')
+                keyAlias ksValue('keyAlias', 'CD_KEY_ALIAS')
+                keyPassword ksValue('keyPassword', 'CD_KEY_PASSWORD')
+            }
+            // v1 + v2 + v3 全開：舊版系統與各品牌安裝器、安全掃描都能驗證
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // 避免日後 Google 更新 targetSdk 規定時，lint 讓建置直接失敗
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+if (!hasReleaseKey) {
+    logger.warn('⚠ 找不到正式簽章（keystore.properties 或 CD_KEYSTORE_FILE），release 版改用 debug 簽章。')
+}
