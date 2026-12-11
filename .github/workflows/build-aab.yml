@@ -25,14 +25,14 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon --stacktrace
-          cp app/build/outputs/bundle/release/app-release.aab Countdown-V0.9.7-build.aab
+          cp app/build/outputs/bundle/release/app-release.aab Countdown-V0.9.8-build.aab
 
       - name: Publish to pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete aab-build-0.9.7 --yes --cleanup-tag || true
-          gh release create aab-build-0.9.7 Countdown-V0.9.7-build.aab \
+          gh release delete aab-build-0.9.8 --yes --cleanup-tag || true
+          gh release create aab-build-0.9.8 Countdown-V0.9.8-build.aab \
             --target "$GITHUB_SHA" --prerelease \
-            --title "AAB build V0.9.7 (未以上傳金鑰簽署)" \
+            --title "AAB build V0.9.8 (未以上傳金鑰簽署)" \
             --notes "CI 產出的 AAB，僅供重新簽署後上傳 Google Play，請勿直接使用。"

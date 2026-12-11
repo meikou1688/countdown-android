@@ -43,7 +43,7 @@ jobs:
           $APKSIGNER verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Countdown-V0.9.7.apk
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Countdown-V0.9.8.apk
 
       - name: Clean up key
         if: always()
@@ -52,4 +52,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: countdown-apk
-          path: app/build/outputs/apk/release/Countdown-V0.9.7.apk
+          path: app/build/outputs/apk/release/Countdown-V0.9.8.apk

@@ -15,14 +15,14 @@ def hasReleaseKey = ksPath && rootProject.file(ksPath).exists()
 
 android {
     namespace 'com.meikou.countdown'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.meikou.countdown'
         minSdk 24          // Android 7.0
-        targetSdk 35       // Android 15
-        versionCode 17
-        versionName '0.9.7'
+        targetSdk 36       // Android 16（Google Play 要求）
+        versionCode 18
+        versionName '0.9.8'
     }
 
     signingConfigs {
