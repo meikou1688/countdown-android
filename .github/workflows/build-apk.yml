@@ -15,8 +15,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -35,6 +33,7 @@ jobs:
           CD_KEY_ALIAS: ${{ secrets.CD_KEY_ALIAS }}
           CD_KEY_PASSWORD: ${{ secrets.CD_KEY_PASSWORD }}
         run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
 
