@@ -104,6 +104,44 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #startBtn:disabled,#startBtn2:disabled{background:#2a2a2c;color:#666}
 #startBtn:active:not(:disabled),#startBtn2:active:not(:disabled),.add:active,.sounds button:active,.chips button:active{transform:scale(.98)}
 
+/* ====== 關於APP ====== */
+.about-row{display:flex;align-items:center;width:100%;min-height:54px;margin-top:18px;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:15px;color:#ddd;text-align:left}
+.about-row span{flex:1}
+.about-row small{font-size:13px;color:var(--dim)}
+.about-row i{width:9px;height:9px;border-right:2px solid #666;border-bottom:2px solid #666;transform:rotate(-45deg);margin:0 2px 0 10px;flex:none}
+.about-row:active{transform:scale(.98)}
+#about{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:#000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ab-in{max-width:560px;margin:0 auto;padding:0 calc(var(--sar) + 16px) calc(var(--sab) + 40px) calc(var(--sal) + 16px)}
+.ab-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;background:#000;padding:calc(var(--sat) + 14px) 0 12px}
+.ab-top h1{margin:0 0 0 12px;font-size:22px;font-weight:800;letter-spacing:.04em}
+.ab-back{width:48px;height:48px;border-radius:14px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:none}
+.ab-back::before{content:"";width:11px;height:11px;border-left:2.5px solid #ddd;border-bottom:2.5px solid #ddd;transform:rotate(45deg);margin-left:5px}
+.ab-app{display:flex;align-items:center}
+.ab-app .logo{margin:0 14px 0 0}
+.ab-app b{display:block;font-size:20px;letter-spacing:.04em}
+.ab-app small{display:block;margin-top:4px;font-size:14px;color:var(--dim)}
+.ab-h{font-size:14px;font-weight:700;color:#ddd;margin:20px 6px 10px}
+.ver-h{display:flex;align-items:baseline;flex-wrap:wrap}
+.ver-h b{font-size:18px;letter-spacing:.02em}
+.ver-h em{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--y);border-radius:6px;padding:2px 7px;margin-left:10px}
+.ver-h time{margin-left:auto;font-size:13px;color:var(--dim)}
+.ver ul{margin:10px 0 0;padding-left:1.2em;font-size:14.5px;line-height:1.6;color:#ccc}
+.ver li+li{margin-top:4px}
+@media (min-width:600px) and (min-height:600px){
+  .about-row{min-height:62px;font-size:19px}
+  .about-row small{font-size:17px}
+  .ab-in{max-width:720px}
+  .ab-top h1{font-size:28px}
+  .ab-app .logo{width:76px;height:76px}
+  .ab-app b{font-size:26px}
+  .ab-app small{font-size:18px}
+  .ab-h{font-size:18px}
+  .ver-h b{font-size:23px}
+  .ver-h em{font-size:15px}
+  .ver-h time{font-size:17px}
+  .ver ul{font-size:19px}
+}
+
 /* ====== 橫式：左右兩欄 ====== */
 @media (orientation:landscape) and (min-width:640px){
   #setup{max-width:none;display:grid;grid-template-columns:minmax(320px,42%) 1fr;grid-column-gap:18px;height:100vh;overflow:hidden;
@@ -215,8 +253,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div id="segList"></div>
   <div id="err"></div>
   <div class="foot2" id="foot2"><button id="startBtn2" type="button">開始倒數<span class="dg" id="startTime2">05:00</span></button></div>
+  <button class="about-row" id="aboutBtn" type="button"><span>關於APP</span><small id="aboutVer"></small><i></i></button>
  </div>
 </main>
+
+<div id="about" class="hidden" role="dialog" aria-label="關於APP">
+  <div class="ab-in">
+    <div class="ab-top"><button class="ab-back" id="abBack" type="button" aria-label="返回"></button><h1>關於APP</h1></div>
+    <section class="card ab-app"><img class="logo" id="abLogo" alt=""><div><b>倒數計時</b><small id="abVer"></small></div></section>
+    <div class="ab-h">改版歷程</div>
+    <div id="abList"></div>
+  </div>
+</div>
 
 <div id="run" class="hidden">
   <div id="label"></div>
@@ -962,6 +1010,7 @@ $('btnExit').addEventListener('click', exit);
 
 /* Android 返回鍵：倒數中→暫停；響鈴中→停止；暫停／結束→回設定；設定畫面→收合卡片或離開 */
 window.__onBack = function(){
+  if(!about.classList.contains('hidden')){ closeAbout(); return true; }
   if(state==='idle'){ if(openId!==null){ openId = null; renderSegs(); return true; } return false; }
   if(state==='running'){ pause(); return true; }
   if(state==='ready'){ exit(); return true; }
@@ -985,6 +1034,38 @@ document.addEventListener('keydown', function(e){
   if(e.code==='Space'){ e.preventDefault(); run.click(); }
   if(e.key==='Escape' && state!=='running') exit();
 });
+
+/* ---------- 關於APP／改版歷程 ----------
+   每次改版在最上面加一筆；第一筆就是目前版本，須與 app/build.gradle 的 versionName 相同 */
+var HISTORY = [
+  ['0.9.10','2026-12-28',['新增「關於APP」，可查看目前版本與歷次改版歷程']],
+  ['0.9.9','2026-12-28',['平板上的時間轉盤數字、分秒標示與快速選擇按鈕放大','平板直式的設定畫面加寬']],
+  ['0.9.8','2026-12-11',['目標版本升級為 Android 16，符合 Google Play 上架規定']],
+  ['0.9.7','2026-11-28',['重新設計 LOGO：黃底放射光芒，「倒數／計時」字體放大，人物只露出頭']],
+  ['0.9.6','2026-11-18',['「開始倒數」按鈕不再固定在螢幕底部，改放在總時間下方；直式在設定最下面再多放一顆','修正往下滑時，顏色圓點與箭頭蓋在按鈕上的問題']],
+  ['0.9.5','2026-11-18',['時間到的鈴聲可以選「無聲」','時間到時數字每 0.5 秒閃一次，共閃 3 秒']],
+  ['0.9.4','2026-11-18',['直式倒數的「11」兩個數字再拉開一點']],
+  ['0.9.3','2026-11-18',['直式倒數的「11」兩個數字稍微拉開']],
+  ['0.9.2','2026-11-18',['直式倒數的數字往中間集中，不再靠近「分」「秒」']],
+  ['0.9.1','2026-11-18',['換成新的鈴聲並加大音量','縮短每一聲之間的間隔，餘音完整保留；短響與長響之間隔 0.4 秒','直式倒數改成分鐘在上、秒數在下，數字每秒置中','修正數字與「分」「秒」重疊']],
+  ['1.0','2026-11-18',['每一聲鈴聲完整響完，不再被切掉','此版之後，版本編號改回 V0.9.1 往上編']],
+  ['0.9','2026-11-18',['關閉螢幕也會繼續倒數並準時響鈴，通知列顯示剩餘時間','只有按下按鈕才會開始倒數','鈴聲改為機械鬧鐘鈴，每一聲之間有間隔','LOGO 改為白底大字']],
+  ['0.8','2026-11-17',['「繼續／重置／返回設定」按鈕文字保持一排','LOGO 加上圓框']],
+  ['0.7','2026-11-17',['加入 App 圖示與設定畫面的 LOGO']],
+  ['0.6','2026-11-17',['鈴聲由電子音改為清脆的響鈴聲']],
+  ['0.5','2026-11-17',['第一個 APK 版本','全螢幕黑底大字倒數，直式、橫式都能用，最長 99 分 59 秒','滾輪設定時間，最多 8 個區段，各自設定文字顏色與鈴聲','點螢幕暫停，可繼續、重置或返回設定']]
+];
+var about = $('about');
+$('aboutVer').textContent = 'V'+HISTORY[0][0];
+$('abVer').textContent = '目前版本 V'+HISTORY[0][0];
+$('abLogo').src = document.querySelector('.top .logo').src;
+$('abList').innerHTML = HISTORY.map(function(h, i){
+  return '<section class="card ver"><div class="ver-h"><b>V'+h[0]+'</b>'+(i ? '' : '<em>目前版本</em>')+'<time>'+h[1].replace(/-/g,'/')+'</time></div><ul>'+
+    h[2].map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></section>';
+}).join('');
+function closeAbout(){ about.classList.add('hidden'); }
+$('aboutBtn').addEventListener('click', function(){ about.classList.remove('hidden'); about.scrollTop = 0; });
+$('abBack').addEventListener('click', closeAbout);
 
 renderSegs();
 requestAnimationFrame(function(){ totalPicker.refresh(); });
