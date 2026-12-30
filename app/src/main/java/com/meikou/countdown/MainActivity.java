@@ -28,6 +28,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
@@ -45,6 +46,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private Bridge bridge;
     private int[] insetsCss = {0, 0, 0, 0};
+    private boolean started;       // App 正顯示在螢幕上
+    private boolean pageFull;      // 頁面正在全螢幕執行（不是設定畫面）
     private Object backCallback;   // OnBackInvokedCallback（Android 13+）；用 Object 避免舊版系統載入失敗
 
     @Override
@@ -83,6 +86,48 @@ public class MainActivity extends Activity {
         setIntent(intent);
         if (TimerService.isActive(this)) setShowOnLock(true);
         syncPage();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        updateQuiet();
+    }
+
+    @Override
+    protected void onStop() {
+        started = false;
+        updateQuiet();             // 切到別的 App、關螢幕：馬上恢復通知
+        super.onStop();
+    }
+
+    @Override
+    public void onMultiWindowModeChanged(boolean inMultiWindow) {
+        super.onMultiWindowModeChanged(inMultiWindow);
+        updateQuiet();
+    }
+
+    /* ---------- 全螢幕執行時暫停通知 ---------- */
+    /** 頁面進入／離開全螢幕執行時呼叫 */
+    void setPageFull(boolean full) {
+        pageFull = full;
+        updateQuiet();
+    }
+
+    /** 設定畫面的開關；還沒允許勿擾存取時，帶使用者到系統設定 */
+    void setQuietWanted(boolean on) {
+        QuietMode.setWanted(this, on);
+        if (on && !QuietMode.isGranted(this) && !QuietMode.openAccessSettings(this)) {
+            QuietMode.setWanted(this, false);
+            Toast.makeText(this, "這支手機沒有提供勿擾存取設定", Toast.LENGTH_LONG).show();
+        }
+        updateQuiet();
+        syncPage();
+    }
+
+    private void updateQuiet() {
+        QuietMode.apply(this, started && pageFull && !isInMultiWindowMode());
     }
 
     @Override
@@ -158,6 +203,7 @@ public class MainActivity extends Activity {
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     private void createWebView() {
+        setPageFull(false);                              // 頁面載入後會自己回報
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
