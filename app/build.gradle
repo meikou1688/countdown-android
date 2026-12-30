@@ -21,8 +21,8 @@ android {
         applicationId 'com.meikou.countdown'
         minSdk 24          // Android 7.0
         targetSdk 36       // Android 16（Google Play 要求）
-        versionCode 20
-        versionName '0.9.10'
+        versionCode 21
+        versionName '0.9.11'
     }
 
     signingConfigs {

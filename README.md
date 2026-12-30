@@ -1,8 +1,8 @@
-# 倒數計時（Android）V0.9.10
+# 倒數計時（Android）V0.9.11
 
 ## 📥 下載 APK（測試版）
 
-**[⬇ 下載 Countdown-V0.9.10.apk](https://github.com/meikou1688/countdown-android/raw/main/apk/Countdown-V0.9.10.apk)**　（倒數計時 V0.9.10）
+**[⬇ 下載 Countdown-V0.9.11.apk](https://github.com/meikou1688/countdown-android/raw/main/apk/Countdown-V0.9.11.apk)**　（倒數計時 V0.9.11）
 
 1. 用手機點上面的連結下載
 2. 打開檔案安裝；第一次會要求「允許安裝不明來源的應用程式」，請允許瀏覽器或檔案管理員安裝
@@ -10,13 +10,14 @@
 
 - 需要 Android 7.0 以上；華為 HarmonyOS NEXT 不支援 APK
 - 簽章 SHA-256：`80dc85326c9f51d6a53c5015449aeecb9eae13a52893395ef0de10dc204f50b1`
-- APK SHA-256：`ec0ac64c491045925cbd9f2eb3d892e7aa3e7553a9664e232eb8707fbf366d5a`
+- APK SHA-256：`f35cea5a3ee11e3eaeb923be64d2898955cca38682543b25e3a05732f90e54db`
 
 
 全螢幕黑底倒數計時器，直式橫式都能用，數字使用 Anton 窄體粗黑字（垂直拉長 30%），清楚易讀。
 
-## V0.9～V0.9.10 新增
+## V0.9～V0.9.11 新增
 
+- **全螢幕時暫停通知（V0.9.11）**：打開設定畫面的「全螢幕時暫停通知」，倒數畫面顯示時其他 App 的通知不跳出、不響、不震動；按返回設定、切到別的 App、關螢幕或離開 App 就自動恢復。第一次打開會進入系統的「勿擾存取權」清單，請允許「倒數計時」後返回。來電、媒體聲音和本 App 的鈴聲照常；你在系統裡特別設成可略過勿擾的 App 仍會通知。只使用本 App 專屬的勿擾規則，不更動你原本的勿擾設定（Android 7～9 是先記下原設定，離開時還原）。
 - **螢幕關閉也照常倒數與響鈴**：倒數時間表交給 Android 前景服務（TimerService）＋喚醒鎖，並以系統鬧鐘（AlarmClock）備援，手機深度休眠也會準時響。通知列顯示剩餘時間；時間到可直接在通知按「停止響鈴」，並會顯示在鎖定畫面上。
 - **只有按鈕能開始倒數**：開啟 App、重置後、暫停後點螢幕都不會開始；只有「開始倒數」「開始」「繼續」按鈕。
 - **鈴聲**：使用自訂鈴聲樣本（assets/bell.pcm），前一聲敲完後隔 0.1 秒就響下一聲（每聲起點相距 0.32 秒），餘音不剪掉、自然延續到下一聲底下，最後一聲完整響完；「短響＋長響」的短聲與長聲之間隔 0.4 秒，聽得出是兩段；長響每 0.2 秒再敲一次形成連續鈴聲。響度提升 10 dB（預看限幅器，不破音），播放時再加系統響度增強 +4 dB。鈴聲重疊時不會互相切掉。
@@ -84,4 +85,5 @@
 - `app/src/main/assets/index.html`：畫面、滾輪、計時邏輯
 - `app/src/main/java/.../MainActivity.java`：全螢幕、返回鍵、瀏海安全距離、WebView 當機自動復原
 - `app/src/main/java/.../Bell.java`：鈴聲合成與鬧鐘通道播放、震動、滾輪觸感
+- `app/src/main/java/.../QuietMode.java`：全螢幕執行時暫停其他 App 的通知（勿擾）
 - `app/src/main/assets/licenses/`：Anton 字型授權（SIL OFL 1.1，可免費商用）

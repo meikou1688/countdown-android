@@ -252,6 +252,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="sec-t"><span>區段設定</span><small>點卡片展開調整</small></div>
   <div id="segList"></div>
   <div id="err"></div>
+  <section class="card hidden" id="quietCard">
+    <div class="toggle" style="margin-top:0"><span>全螢幕時暫停通知<br><small style="color:var(--dim)">其他 App 的通知不跳出、不響、不震動；來電和本 App 的鈴聲照常</small></span><button type="button" class="sw-t" id="quietBtn" aria-label="全螢幕時暫停通知"></button></div>
+    <div class="warn" id="quietHint">第一次開啟會進入系統設定，請在清單中允許「倒數計時」後返回</div>
+  </section>
   <div class="foot2" id="foot2"><button id="startBtn2" type="button">開始倒數<span class="dg" id="startTime2">05:00</span></button></div>
   <button class="about-row" id="aboutBtn" type="button"><span>關於APP</span><small id="aboutVer"></small><i></i></button>
  </div>
@@ -661,6 +665,18 @@ function stopSound(){
   if(curSrc){ try{ curSrc.stop(); }catch(e){} curSrc = null; }
 }
 
+/* ---------- 全螢幕執行時暫停通知（只有 App 有；瀏覽器做不到） ---------- */
+var QUIET = !!(NB && NB.fullscreen);
+function tellFull(on){ if(QUIET){ try{ NB.fullscreen(on); }catch(e){} } }
+function refreshQuiet(){
+  if(!QUIET) return;
+  var on = false, ok = false; try{ on = !!NB.quietOn(); ok = !!NB.quietGranted(); }catch(e){}
+  $('quietCard').classList.remove('hidden');
+  $('quietBtn').classList.toggle('on', on); $('quietHint').classList.toggle('hidden', ok);
+}
+$('quietBtn').addEventListener('click', function(){ try{ NB.setQuiet(!this.classList.contains('on')); }catch(e){} });
+refreshQuiet();
+
 /* ---------- 全螢幕（瀏覽器版用；App 由原生處理） ---------- */
 if(IS_APP) $('fsBtn').classList.add('hidden');
 function goFullscreen(){
@@ -939,7 +955,7 @@ function stopRing(){
 function silence(){ stopRing(); run.classList.add('quiet'); showLabel('時間到'); setBar('ended'); }
 
 function showRun(){
-  openId = null;
+  openId = null; tellFull(true);
   $('setup').classList.add('hidden'); $('foot').classList.add('hidden'); run.classList.remove('hidden');
 }
 function start(){
@@ -949,7 +965,7 @@ function start(){
   begin();
 }
 function exit(){
-  stopRing(); stopFlash(); clearInterval(timer); nativeCancel(); state = 'idle'; unwake();
+  stopRing(); stopFlash(); clearInterval(timer); nativeCancel(); state = 'idle'; unwake(); tellFull(false);
   run.classList.add('hidden'); $('setup').classList.remove('hidden'); $('foot').classList.remove('hidden');
   renderSegs(); requestAnimationFrame(function(){ totalPicker.refresh(); });
 }
@@ -978,6 +994,7 @@ function restoreFromNative(st){
 }
 /* 回到 App、螢幕重新打開時：跟原生計時器對時 */
 window.__sync = function(){
+  refreshQuiet();
   if(!NATIVE) return;
   var st = readNative();
   if(state==='idle'){ if(st && st.active) restoreFromNative(st); return; }
@@ -1038,6 +1055,7 @@ document.addEventListener('keydown', function(e){
 /* ---------- 關於APP／改版歷程 ----------
    每次改版在最上面加一筆；第一筆就是目前版本，須與 app/build.gradle 的 versionName 相同 */
 var HISTORY = [
+  ['0.9.11','2026-12-30',['新增「全螢幕時暫停通知」：倒數畫面顯示時，其他 App 的通知不跳出、不響、不震動，離開後自動恢復','來電和本 App 的鈴聲不受影響']],
   ['0.9.10','2026-12-28',['新增「關於APP」，可查看目前版本與歷次改版歷程']],
   ['0.9.9','2026-12-28',['平板上的時間轉盤數字、分秒標示與快速選擇按鈕放大','平板直式的設定畫面加寬']],
   ['0.9.8','2026-12-11',['目標版本升級為 Android 16，符合 Google Play 上架規定']],

@@ -57,4 +57,12 @@ public class Bridge {
     }
 
     @JavascriptInterface public String state() { return TimerService.stateJson(act); }
+
+    /* ---------- 全螢幕執行時暫停通知 ---------- */
+    /** 頁面進入（true）／離開（false）全螢幕執行 */
+    @JavascriptInterface public void fullscreen(boolean on) { act.runOnUiThread(() -> act.setPageFull(on)); }
+    @JavascriptInterface public void setQuiet(boolean on) { act.runOnUiThread(() -> act.setQuietWanted(on)); }
+    @JavascriptInterface public boolean quietGranted() { return QuietMode.isGranted(act); }
+    /** 開關已打開，而且系統也允許勿擾存取 */
+    @JavascriptInterface public boolean quietOn() { return QuietMode.isWanted(act) && QuietMode.isGranted(act); }
 }
