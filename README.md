@@ -1,6 +1,6 @@
 # 倒數計時（Android）V0.9.11
 
-## 📥 下載 APK（測試版）
+## 📥 下載 APK
 
 **[⬇ 下載 Countdown-V0.9.11.apk](https://github.com/meikou1688/countdown-android/raw/main/apk/Countdown-V0.9.11.apk)**　（倒數計時 V0.9.11）
 
