@@ -121,6 +121,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ab-app b{display:block;font-size:20px;letter-spacing:.04em}
 .ab-app small{display:block;margin-top:4px;font-size:14px;color:var(--dim)}
 .ab-h{font-size:14px;font-weight:700;color:#ddd;margin:20px 6px 10px}
+.ab-pp p{margin:0;font-size:14px;line-height:1.7;color:#ddd}
+.ab-pp .about-row{margin-top:12px}
 .ver-h{display:flex;align-items:baseline;flex-wrap:wrap}
 .ver-h b{font-size:18px;letter-spacing:.02em}
 .ver-h em{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--y);border-radius:6px;padding:2px 7px;margin-left:10px}
@@ -265,6 +267,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="ab-in">
     <div class="ab-top"><button class="ab-back" id="abBack" type="button" aria-label="返回"></button><h1>關於APP</h1></div>
     <section class="card ab-app"><img class="logo" id="abLogo" alt=""><div><b>倒數計時</b><small id="abVer"></small></div></section>
+    <div class="ab-h">隱私權政策</div>
+    <section class="card ab-pp"><p>倒數計時沒有網路權限，不會送出任何資料，也不收集個人資料。沒有廣告，沒有使用統計。設定只存在這台裝置；如果你打開了安卓的系統備份，設定可能會備份到你自己的 Google 帳戶。移除 APP 就會刪除裝置裡的設定。</p><button class="about-row" id="ppBtn" type="button"><span>完整的隱私權政策</span><small>用瀏覽器打開</small><i></i></button></section>
     <div class="ab-h">改版歷程</div>
     <div id="abList"></div>
   </div>
@@ -1055,6 +1059,7 @@ document.addEventListener('keydown', function(e){
 /* ---------- 關於APP／改版歷程 ----------
    每次改版在最上面加一筆；第一筆就是目前版本，須與 app/build.gradle 的 versionName 相同 */
 var HISTORY = [
+  ['0.9.12','2027-01-02',['「關於APP」加上隱私權政策的說明與連結']],
   ['0.9.11','2026-12-30',['新增「全螢幕時暫停通知」：倒數畫面顯示時，其他 App 的通知不跳出、不響、不震動，離開後自動恢復','來電和本 App 的鈴聲不受影響']],
   ['0.9.10','2026-12-28',['新增「關於APP」，可查看目前版本與歷次改版歷程']],
   ['0.9.9','2026-12-28',['平板上的時間轉盤數字、分秒標示與快速選擇按鈕放大','平板直式的設定畫面加寬']],
@@ -1084,6 +1089,7 @@ $('abList').innerHTML = HISTORY.map(function(h, i){
 function closeAbout(){ about.classList.add('hidden'); }
 $('aboutBtn').addEventListener('click', function(){ about.classList.remove('hidden'); about.scrollTop = 0; });
 $('abBack').addEventListener('click', closeAbout);
+$('ppBtn').addEventListener('click', function(){ try{ window.AndroidBell.openPrivacy(); }catch(e){} });
 
 renderSegs();
 requestAnimationFrame(function(){ totalPicker.refresh(); });
